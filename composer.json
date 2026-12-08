@@ -13,6 +13,7 @@
         "php": "^8.0",
         "bitbag/shipping-export-plugin": "^3.0",
         "debuss-a/mtomsoapclient": "^2.1",
+        "iio/libmergepdf": "^4.0",
         "setono/sylius-pickup-point-plugin": "^1.1",
         "sylius/sylius": "^1.11"
     },

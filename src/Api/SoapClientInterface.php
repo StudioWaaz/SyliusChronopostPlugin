@@ -7,6 +7,7 @@ namespace Ikuzo\SyliusChronopostPlugin\Api;
 interface SoapClientInterface
 {
     public function createShipment(array $requestData);
+    public function createShipmentForMultiParcel(array $requestData);
     public function findPickupPoints(string $zipcode);
     public function findPickupPoint(string $zipcode);
 }

@@ -4,47 +4,87 @@ declare(strict_types=1);
 
 namespace Ikuzo\SyliusChronopostPlugin\Api;
 
-use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
+use iio\libmergepdf\Merger;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 class ShippingLabelFetcher implements ShippingLabelFetcherInterface
 {
-    private FlashBagInterface $flashBag;
+    private RequestStack $requestStack;
     private SoapClientInterface $soapClient;
 
-    public function __construct(FlashBagInterface $flashBag, SoapClientInterface $soapClient)
+    /** @var mixed */
+    private $response;
+
+    public function __construct(RequestStack $requestStack, SoapClientInterface $soapClient)
     {
-        $this->flashBag = $flashBag;
+        $this->requestStack = $requestStack;
         $this->soapClient = $soapClient;
     }
 
     public function createShipment($shippingGateway, $shipment, float $weight): void
     {
-        $data = $this->removeNullFromArray([
+        $isMultiParcel = method_exists($shipment, 'isMultiParcel') && $shipment->isMultiParcel();
+        $parcelCount = $isMultiParcel && method_exists($shipment, 'getParcelCount')
+            ? max(1, (int) $shipment->getParcelCount())
+            : 1;
+
+        $data = [
             'headerValue' => $this->getHeaderValue($shippingGateway),
             'shipperValue' => $this->getShipperValue($shippingGateway),
             'customerValue' => $this->getCustomerValue($shipment),
             'recipientValue' => $this->getRecipientValue($shippingGateway, $shipment),
             'refValue' => $this->getRefValue($shippingGateway, $shipment),
-            'skybillValue' => $this->getSkybillValue($shippingGateway, $shipment, $weight),
             'skybillParamsValue' => $this->getSkybillParams($shippingGateway),
             'password' => $shippingGateway->getConfigValue('password'),
-        ]);
+            'multiParcel' => $isMultiParcel ? 'Y' : 'N',
+        ];
 
-        $expirationDays = $shippingGateway->getConfigValue('fresh_expiration_days');
+        if ($isMultiParcel) {
+            $data['skybillValue'] = [];
+            $data['scheduledValue'] = [];
 
-        if (
-            in_array($this->guessProductType($shippingGateway, $shipment), ['CHRONOFRESH13', 'CHRONOFRESH18'], true)
-            && (int) $expirationDays > 0
-        ) {
-            $data['scheduledValue'] = [
-                'expirationDate' => (new \DateTimeImmutable('now'))->modify(sprintf('+%d days', (int) $expirationDays))->format('c'),
-            ];
+            for ($i = 0; $i < $parcelCount; $i++) {
+                $data['skybillValue'][] = $this->getSkybillValueWithParcelNumber(
+                    $shippingGateway,
+                    $shipment,
+                    $weight / $parcelCount,
+                    $i,
+                    $parcelCount
+                );
+                $data['scheduledValue'][] = [
+                    'expirationDate' => $this->getExpirationDate($shippingGateway, $shipment),
+                ];
+            }
+
+            $data['numberOfParcel'] = $parcelCount;
+            $data['skybillParamsValue']['withReservation'] = 0;
+        } else {
+            $data['skybillValue'] = $this->getSkybillValue($shippingGateway, $shipment, $weight);
         }
 
+        if (
+            !$isMultiParcel
+            && in_array($this->guessProductType($shippingGateway, $shipment), ['CHRONOFRESH13', 'CHRONOFRESH18'], true)
+        ) {
+            $expirationDays = (int) $shippingGateway->getConfigValue('fresh_expiration_days');
+
+            if ($expirationDays > 0) {
+                $data['scheduledValue'] = [
+                    'expirationDate' => $this->getExpirationDate($shippingGateway, $shipment),
+                ];
+            }
+        }
+
+        $data = $this->removeNullFromArray($data);
+
         try {
-            $this->response = $this->soapClient->createShipment($data);
+            if ($isMultiParcel) {
+                $this->response = $this->soapClient->createShipmentForMultiParcel($data);
+            } else {
+                $this->response = $this->soapClient->createShipment($data);
+            }
         } catch (\SoapFault $exception) {
-            $this->flashBag->add(
+            $this->requestStack->getSession()->getFlashBag()->add(
                 'error',
                 sprintf(
                     'Chronopost Service for #%s order: %s',
@@ -55,6 +95,20 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
         }
 
         return;
+    }
+
+    private function getExpirationDate($shippingGateway, $shipment): string
+    {
+        $expirationDays = (int) $shippingGateway->getConfigValue('fresh_expiration_days');
+
+        if (
+            in_array($this->guessProductType($shippingGateway, $shipment), ['CHRONOFRESH13', 'CHRONOFRESH18'], true)
+            && $expirationDays > 0
+        ) {
+            return (new \DateTimeImmutable('now'))->modify(sprintf('+%d days', $expirationDays))->format('c');
+        }
+
+        return (new \DateTimeImmutable('now'))->modify('+7 days')->format('c');
     }
 
     private function getSkybillParams($shippingGateway): array
@@ -79,6 +133,29 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
             'weightUnit' => 'KGM',
             'service' => 0,
             'objectType' => 'MAR',
+        ];
+    }
+
+    private function getSkybillValueWithParcelNumber($shippingGateway, $shipment, $weight, int $number, int $parcelCount): array
+    {
+        if ($shippingGateway->getConfigValue('weight_unit') === 'g') {
+            $weight /= 1000;
+        }
+
+        return [
+            'evtCode' => 'DC',
+            'productCode' => $this->guessProductCode($this->guessProductType($shippingGateway, $shipment)),
+            'shipDate' => date('c'),
+            'shipHour' => date('G'),
+            'weight' => ($weight > 0) ? $weight : 1,
+            'weightUnit' => 'KGM',
+            'service' => 0,
+            'objectType' => 'MAR',
+            'bulkNumber' => $parcelCount,
+            'skybillRank' => $number + 1,
+            'height' => 22.9,
+            'length' => 16.2,
+            'width' => 0,
         ];
     }
 
@@ -256,12 +333,35 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
 
     public function getLabelContent(): ?array
     {
-        if (!isset($this->response->return->skybill)) {
-            $this->flashBag->add('error', $this->response->return->errorMessage);
+        $hasSingleLabel = isset($this->response->return->skybill);
+        $hasMultiLabels = isset($this->response->return->resultMultiParcelValue);
+
+        if (!$hasSingleLabel && !$hasMultiLabels) {
+            $this->requestStack->getSession()->getFlashBag()->add(
+                'error',
+                $this->response->return->errorMessage ?? 'Chronopost: unknown error'
+            );
             return null;
         }
 
-        $this->flashBag->add('success', 'bitbag.ui.shipment_data_has_been_exported');
+        $this->requestStack->getSession()->getFlashBag()->add('success', 'bitbag.ui.shipment_data_has_been_exported');
+
+        if ($hasMultiLabels) {
+            $labels = is_array($this->response->return->resultMultiParcelValue)
+                ? $this->response->return->resultMultiParcelValue
+                : [$this->response->return->resultMultiParcelValue];
+
+            $merger = new Merger();
+
+            foreach ($labels as $label) {
+                $merger->addRaw($label->pdfEtiquette);
+            }
+
+            return [
+                'parcelNumber' => $labels[0]->skybillNumber,
+                'label' => $merger->merge()
+            ];
+        }
 
         return [
             'parcelNumber' => $this->response->return->skybillNumber,
@@ -273,21 +373,12 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
     {
         $method = $shipment->getMethod();
 
-        // if (method_exists($shipment, 'getPickupPointId') && $shipment->getPickupPointId() && preg_match('/^.*---(\d{6})---.*$/', $shipment->getPickupPointId(), $matches)) {
-        //     if (method_exists($shipment, 'getColishipPickupRaw') && !empty($shipment->getColishipPickupRaw()) && isset($shipment->getColishipPickupRaw()['type'])) {
-        //         // if ($this->isProductCodePickupMethod($shipment->getColishipPickupRaw()['type'])) {
-        //         //     return $shipment->getColishipPickupRaw()['type'];
-        //         // }
-        //     }
-        // }
-
         foreach ($shippingGateway->getConfig() as $key => $value) {
             if (str_starts_with($key, 'product_')) {
                 if (in_array($method->getId(), $value)) {
                     $productArr = explode('_', $key);
                     $productName = strtoupper($productArr[1]);
                     $productName = str_replace(':', '+', $productName);
-                    // $product = str_replace('product_', '', $key);
                     return $productName;
 
                 }

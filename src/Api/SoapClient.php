@@ -29,14 +29,23 @@ final class SoapClient implements SoapClientInterface
             'encoding' => 'utf-8'
         ]);
 
-        try {
-            $result = $client->shippingV3($requestData);
-        } catch (\Throwable $th) {
-            dd($th);
-        }
+        return $client->shippingV3($requestData);
+    }
 
-        return $result;
+    /**
+     * @throws SoapFault
+     */
+    public function createShipmentForMultiParcel($requestData)
+    {
+        $client = new MTOMSoapClient('https://ws.chronopost.fr/shipping-cxf/ShippingServiceWS?wsdl', [
+            'wsdl_cache' => 0,
+            'trace' => 1,
+            'exceptions' => true,
+            'soap_version' => SOAP_1_1,
+            'encoding' => 'utf-8'
+        ]);
 
+        return $client->shippingMultiParcel($requestData);
     }
 
     public function findPickupPoints(string $zipcode): array
