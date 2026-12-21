@@ -1,0 +1,4 @@
+waaz:
+  chronopost:
+    fresh_expiration_days:
+      min: Chronopost refuses a use-by date less than 3 days away.

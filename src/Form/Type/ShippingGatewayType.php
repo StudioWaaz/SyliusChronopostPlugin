@@ -11,7 +11,9 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
 use Sylius\Component\Core\Model\ShippingMethod;
+use Waaz\SyliusChronopostPlugin\Api\ShippingLabelFetcher;
 
 final class ShippingGatewayType extends AbstractType
 {
@@ -84,7 +86,14 @@ final class ShippingGatewayType extends AbstractType
             ])
             ->add('fresh_expiration_days', IntegerType::class, [
                 'label' => 'waaz.ui.chronopost.fresh_expiration_days',
+                'help' => 'waaz.ui.chronopost.fresh_expiration_days_help',
                 'required' => false,
+                // Chronopost refuses fresh and frozen parcels whose use-by date is less than 3 days away.
+                'constraints' => [new GreaterThanOrEqual(
+                    value: ShippingLabelFetcher::MIN_EXPIRATION_DAYS,
+                    message: 'waaz.chronopost.fresh_expiration_days.min',
+                    groups: ['bitbag'],
+                )],
             ])
         ;
 
