@@ -1,0 +1,20 @@
+waaz:
+  ui:
+    chronopost:
+      products:
+        chrono10: Chrono 10
+        chrono13: Chrono 13
+        chrono18: Chrono 18
+        chronorelais: Chrono Relais
+        chronoclassic: Chrono Classic
+        chronoexpress: Chrono Express
+        relaiseurope: Chrono Relais Europe
+        relaisdom: Chrono Relais DOM
+        sameday: Chrono Sameday
+        chronordv: Chrono Précise (appointment)
+        chronofresh13: Chronofresh 13 (fresh 0-4 °C, home before 1 pm)
+        chronofresh18: Chronofresh 18 (fresh 0-4 °C, home before 6 pm)
+        chronofreeze13: Chronofreeze 13 (frozen, home before 1 pm)
+        chronofreeze18: Chronofreeze 18 (frozen, home before 6 pm)
+        chronofreshrelais: Chronofresh Relais (fresh 0-4 °C, relay point)
+        shoptoshop: Chrono Shop2Shop
