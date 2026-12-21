@@ -1,0 +1,8 @@
+waaz:
+  chronopost:
+    rates:
+      brackets:
+        min: Saisissez le prix d'une tranche de poids au moins.
+        unique: Deux tranches vont jusqu'au même poids.
+      packaging_weight:
+        below_max: L'emballage doit peser moins que la tranche la plus lourde.

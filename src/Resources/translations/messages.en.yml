@@ -1,0 +1,23 @@
+waaz:
+  ui:
+    chronopost:
+      rates:
+        calculator: Chronopost (rates by weight bracket)
+        brackets: Price per parcel, by weight bracket
+        brackets_help: "The rates of your contract, excl. VAT unless the shipping method has a tax category. A parcel is priced at the first bracket its weight, packaging included, does not exceed; a heavier shipment is split into parcels of the heaviest bracket."
+        max_weight: Up to (kg)
+        amount: Price
+        add_bracket: Add a bracket
+        delete_bracket: Remove
+        packaging_weight: Packaging weight (kg)
+        packaging_weight_help: "Added to the weight of the products of each parcel: the box, or the isothermal box and its cold packs for Chronofresh."
+        default_item_weight: Weight of a product without weight (kg)
+        default_item_weight_help: Counted for each product variant whose weight is not set.
+        weight_unit: Unit of the product weights
+        weight_unit_help: The unit of the weight set on the product variants.
+        kilograms: Kilograms
+        grams: Grams
+        fuel_surcharge: Fuel surcharge (%)
+        fuel_surcharge_help: Added to the bracket prices. Update it when Chronopost publishes a new rate.
+        parcel_fee: Fee per parcel
+        parcel_fee_help: Added to each parcel after the fuel surcharge (security fee, handling…).

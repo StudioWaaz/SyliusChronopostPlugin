@@ -1,0 +1,8 @@
+waaz:
+  chronopost:
+    rates:
+      brackets:
+        min: Enter the price of one weight bracket at least.
+        unique: Two brackets go up to the same weight.
+      packaging_weight:
+        below_max: The packaging must weigh less than the heaviest bracket.

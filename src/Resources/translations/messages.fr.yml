@@ -37,3 +37,23 @@ waaz:
         relaisdom: RELAISDOM 
         sameday: SAMEDAY 
         chronord: CHRONO PRECISE
+      rates:
+        calculator: Chronopost (tarifs par tranche de poids)
+        brackets: Prix par colis, par tranche de poids
+        brackets_help: "Les tarifs de votre contrat, HT sauf si la méthode de livraison a une catégorie de taxe. Un colis prend le prix de la première tranche que son poids, emballage compris, ne dépasse pas ; un envoi plus lourd est découpé en colis de la tranche la plus lourde."
+        max_weight: Jusqu'à (kg)
+        amount: Prix
+        add_bracket: Ajouter une tranche
+        delete_bracket: Supprimer
+        packaging_weight: Poids de l'emballage (kg)
+        packaging_weight_help: "Ajouté au poids des produits de chaque colis : carton, ou caisse isotherme et plaques eutectiques pour Chronofresh."
+        default_item_weight: Poids d'un produit sans poids (kg)
+        default_item_weight_help: Compté pour chaque déclinaison de produit dont le poids n'est pas renseigné.
+        weight_unit: Unité du poids des produits
+        weight_unit_help: L'unité du poids saisi sur les déclinaisons de produits.
+        kilograms: Kilogrammes
+        grams: Grammes
+        fuel_surcharge: Surcharge carburant (%)
+        fuel_surcharge_help: Ajoutée au prix des tranches. À mettre à jour quand Chronopost publie un nouveau taux.
+        parcel_fee: Frais par colis
+        parcel_fee_help: Ajoutés à chaque colis après la surcharge carburant (participation sûreté, frais de gestion…).

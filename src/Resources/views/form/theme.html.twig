@@ -1,0 +1,13 @@
+{# The form theme of the plugin, added to the Twig form themes by the bundle. #}
+
+{# A weight bracket of the "Chronopost (rates by weight bracket)" calculator: weight, price and remove button on one line. #}
+{%- block waaz_chronopost_weight_bracket_row -%}
+    <div class="row g-2 align-items-end">
+        <div class="col">{{ form_row(form.max_weight) }}</div>
+        <div class="col">{{ form_row(form.amount) }}</div>
+        {%- if button_delete is defined and not button_delete.rendered -%}
+            <div class="col-auto mb-3">{{ form_widget(button_delete) }}</div>
+        {%- endif -%}
+    </div>
+    {{- form_errors(form) -}}
+{%- endblock -%}

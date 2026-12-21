@@ -15,3 +15,7 @@ services:
   Waaz\SyliusChronopostPlugin\Api\ShippingLabelFetcher: ~
 
   Waaz\SyliusChronopostPlugin\EventListener\ShippingExportEventListener: ~
+
+  Waaz\SyliusChronopostPlugin\Shipping\Calculator\WeightBracketRateCalculator:
+    tags:
+      - { name: sylius.shipping_calculator, calculator: 'chronopost_weight_brackets', label: 'waaz.ui.chronopost.rates.calculator', form_type: 'Waaz\SyliusChronopostPlugin\Form\Type\Calculator\ChannelBasedWeightBracketRateConfigurationType' }
