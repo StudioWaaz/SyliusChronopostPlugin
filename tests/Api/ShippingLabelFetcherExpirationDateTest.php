@@ -49,7 +49,7 @@ final class ShippingLabelFetcherExpirationDateTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        (new ShippingLabelFetcher($requestStack, $soapClient))->createShipment(self::gateway($product, $days), self::shipment(), 1.5);
+        (new ShippingLabelFetcher($requestStack, $soapClient))->fetchLabel(self::gateway($product, $days), self::shipment(), 1.5);
 
         if (null === $expectedDays) {
             self::assertArrayNotHasKey('scheduledValue', $sent);

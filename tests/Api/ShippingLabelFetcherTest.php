@@ -7,7 +7,7 @@ namespace Tests\Waaz\SyliusChronopostPlugin\Api;
 use Waaz\SyliusChronopostPlugin\Api\ShippingLabelFetcher;
 use Waaz\SyliusChronopostPlugin\Api\SoapClientInterface;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 final class ShippingLabelFetcherTest extends TestCase
 {
@@ -15,7 +15,7 @@ final class ShippingLabelFetcherTest extends TestCase
     public function testWeightIsConvertedToKilograms(array $config, float $expectedWeight): void
     {
         $fetcher = new ShippingLabelFetcher(
-            $this->createMock(FlashBagInterface::class),
+            new RequestStack(),
             $this->createMock(SoapClientInterface::class)
         );
 
@@ -54,7 +54,6 @@ final class ShippingLabelFetcherTest extends TestCase
         };
 
         $reflectionMethod = new \ReflectionMethod(ShippingLabelFetcher::class, 'getSkybillValue');
-        $reflectionMethod->setAccessible(true);
 
         $skybill = $reflectionMethod->invoke($fetcher, $gateway, $shipment, 1500.0);
 

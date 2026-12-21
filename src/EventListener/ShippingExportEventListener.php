@@ -70,10 +70,7 @@ final class ShippingExportEventListener
             $weight = 0;
         }
 
-        $this->shippingLabelFetcher->createShipment($shippingGateway, $shipment, $weight);
-
-
-        $labelContent = $this->shippingLabelFetcher->getLabelContent();
+        $labelContent = $this->shippingLabelFetcher->fetchLabel($shippingGateway, $shipment, $weight);
         if (empty($labelContent)) {
             return;
         }
