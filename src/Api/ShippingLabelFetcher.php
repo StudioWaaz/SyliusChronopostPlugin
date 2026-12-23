@@ -17,6 +17,7 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
         RequestStack $requestStack,
         #[Autowire(service: SoapClient::class)]
         SoapClientInterface $soapClient,
+        private AccountCredentials $credentials = new AccountCredentials(),
     )
     {
         $this->requestStack = $requestStack;
@@ -33,7 +34,7 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
             'refValue' => $this->getRefValue($shippingGateway, $shipment),
             'skybillValue' => $this->getSkybillValue($shippingGateway, $shipment, $weight),
             'skybillParamsValue' => $this->getSkybillParams($shippingGateway),
-            'password' => $shippingGateway->getConfigValue('password'),
+            'password' => $this->credentials->isConfigured() ? $this->credentials->password : $shippingGateway->getConfigValue('password'),
         ]);
 
         $expirationDays = $shippingGateway->getConfigValue('fresh_expiration_days');
@@ -118,11 +119,13 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
 
     private function getHeaderValue($shippingGateway): array
     {
+        $configured = $this->credentials->isConfigured();
+
         return [
-            'accountNumber' => (int) $shippingGateway->getConfigValue('contractNumber'),
+            'accountNumber' => (int) ($configured ? $this->credentials->accountNumber : $shippingGateway->getConfigValue('contractNumber')),
             'idEmit' => 'CHRFR',
             'identWebPro' => null,
-            'subAccount' => $shippingGateway->getConfigValue('subAccount') ?: null,
+            'subAccount' => ($configured ? $this->credentials->subAccount : $shippingGateway->getConfigValue('subAccount')) ?: null,
         ];
     }
 

@@ -12,6 +12,8 @@ services:
 
   Waaz\SyliusChronopostPlugin\Api\SoapClient: ~
 
+  Waaz\SyliusChronopostPlugin\Api\AccountCredentials: ~
+
   Waaz\SyliusChronopostPlugin\Api\ShippingLabelFetcher: ~
 
   Waaz\SyliusChronopostPlugin\EventListener\ShippingExportEventListener: ~

@@ -28,4 +28,33 @@ return [
 ];
 ```
 
-Then configure your new Chronopost gateway 
+Then configure your new Chronopost gateway in the admin.
+
+## Chronopost account
+
+By default, the account number and the password are set in the Chronopost gateway, in the admin: they are stored **in
+clear text in the database**. Set them in the configuration instead, for example with environment variables:
+
+```yaml
+# config/packages/waaz_sylius_chronopost.yaml
+waaz_sylius_chronopost:
+    labels:
+        account_number: '%env(CHRONOPOST_ACCOUNT_NUMBER)%'
+        password: '%env(CHRONOPOST_PASSWORD)%'
+        # sub_account: '%env(CHRONOPOST_SUB_ACCOUNT)%' # optional
+```
+
+```dotenv
+# .env.local
+CHRONOPOST_ACCOUNT_NUMBER=XXXXXXXX
+CHRONOPOST_PASSWORD=XXXXXX
+```
+
+The configured account is used for every label, and its fields are no longer shown in the gateway form. To use several
+Chronopost accounts, keep them in the gateway.
+
+If the gateway already stores an account:
+
+1. add the configuration above;
+2. save the Chronopost gateway again in the admin, which removes the account from the database;
+3. change the Chronopost password, as the previous one is still in the backups of your database.
