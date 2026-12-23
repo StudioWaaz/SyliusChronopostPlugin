@@ -15,6 +15,11 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
 
     /** The products delivered to the relay point the customer chose. */
     private const RELAY_PRODUCTS = ['CHRONORELAIS', 'CHRONOFRESHRELAIS'];
+    /** The products that carry a use-by date: fresh and frozen ones. */
+    public const EXPIRATION_DATE_PRODUCTS = ['CHRONOFRESH13', 'CHRONOFRESH18', 'CHRONOFREEZE13'];
+
+    /** The closest use-by date Chronopost accepts, in days. */
+    public const MIN_EXPIRATION_DAYS = 3;
 
     public function __construct(
         RequestStack $requestStack,
@@ -42,11 +47,11 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
         $expirationDays = $shippingGateway->getConfigValue('fresh_expiration_days');
 
         if (
-            in_array($this->guessProductType($shippingGateway, $shipment), ['CHRONOFRESH13', 'CHRONOFRESH18'], true)
+            in_array($this->guessProductType($shippingGateway, $shipment), self::EXPIRATION_DATE_PRODUCTS, true)
             && (int) $expirationDays > 0
         ) {
             $data['scheduledValue'] = [
-                'expirationDate' => (new \DateTimeImmutable('now'))->modify(sprintf('+%d days', (int) $expirationDays))->format('c'),
+                'expirationDate' => (new \DateTimeImmutable('now'))->modify(sprintf('+%d days', max(self::MIN_EXPIRATION_DAYS, (int) $expirationDays)))->format('c'),
             ];
         }
 
