@@ -31,6 +31,8 @@ final class ShippingGatewayType extends AbstractType
         'CHRONOFRESH13',
         'CHRONOFRESH18',
         'CHRONOFREEZE13',
+        'CHRONOFREEZE18',
+        'CHRONOFRESHRELAIS',
         'SHOPTOSHOP'
     ];
 
@@ -113,7 +115,7 @@ final class ShippingGatewayType extends AbstractType
 
         foreach (self::$products as $product) {
             $builder->add('product_'.$product, ChoiceType::class, [
-                'label' => 'waaz.ui.chronopost.products.'.$product,
+                'label' => 'waaz.ui.chronopost.products.'.strtolower($product),
                 'choices' => $choices,
                 'multiple' => true,
                 'required' => false,

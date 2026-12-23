@@ -13,6 +13,8 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
     private RequestStack $requestStack;
     private SoapClientInterface $soapClient;
 
+    /** The products delivered to the relay point the customer chose. */
+    private const RELAY_PRODUCTS = ['CHRONORELAIS', 'CHRONOFRESHRELAIS'];
     /** The products that carry a use-by date: fresh and frozen ones. */
     public const EXPIRATION_DATE_PRODUCTS = ['CHRONOFRESH13', 'CHRONOFRESH18', 'CHRONOFREEZE13'];
 
@@ -102,7 +104,7 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
             'customerSkybillNumber' => $shipment->getId()
         ];
 
-        if ($this->guessProductType($shippingGateway, $shipment) === 'CHRONORELAIS')
+        if (in_array($this->guessProductType($shippingGateway, $shipment), self::RELAY_PRODUCTS, true))
         {
             $pickupPointId = null;
             if (method_exists($shipment, 'getPickupPoint')) {
@@ -268,6 +270,8 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
             'CHRONOFRESH13' => '2R',
             'CHRONOFRESH18' => '5Z',
             'CHRONOFREEZE13' => '2S',
+            'CHRONOFREEZE18' => '6A',
+            'CHRONOFRESHRELAIS' => '6S',
             'SHOPTOSHOP' => '5X'
         ];
 
