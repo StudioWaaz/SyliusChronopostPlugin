@@ -6,6 +6,7 @@ waaz:
       weight_unit: Unité de poids
       recipient_pre_alert: Avertir le destinataire par mail
       fresh_expiration_days: Délai de péremption Chronofresh (jours)
+      fresh_expiration_days_help: "Envoyé comme date limite de consommation des colis Chronofresh et Chronofreeze : aujourd'hui plus ce nombre de jours, 3 au minimum."
       sub_account: Sous-compte (facultatif)
       contractNumber: Numéro de contrat
       password: Mot de passe

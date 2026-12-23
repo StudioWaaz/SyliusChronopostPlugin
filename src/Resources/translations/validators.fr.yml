@@ -1,0 +1,4 @@
+waaz:
+  chronopost:
+    fresh_expiration_days:
+      min: Chronopost refuse une date limite de consommation à moins de 3 jours.
