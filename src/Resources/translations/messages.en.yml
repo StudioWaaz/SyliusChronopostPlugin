@@ -1,0 +1,4 @@
+waaz:
+  ui:
+    chronopost:
+      password_help: Leave empty to keep the current password.

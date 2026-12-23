@@ -9,6 +9,7 @@ waaz:
       sub_account: Sous-compte (facultatif)
       contractNumber: Numéro de contrat
       password: Mot de passe
+      password_help: Laissez vide pour conserver le mot de passe actuel.
       billing_address: 
         label: Adresse de facturation
       return_address: 
