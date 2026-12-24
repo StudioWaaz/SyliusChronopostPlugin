@@ -1,3 +1,17 @@
+# UPGRADE FROM `v2.0.0`
+
+`ShippingLabelFetcherInterface::createShipment()` and `getLabelContent()` are replaced by a single method, which returns the label, or null when Chronopost returned none:
+
+```diff
+-$fetcher->createShipment($shippingGateway, $shipment, $weight);
+-$label = $fetcher->getLabelContent();
++$label = $fetcher->fetchLabel($shippingGateway, $shipment, $weight);
+```
+
+If you implement or decorate this interface, implement `fetchLabel()` instead of the two methods.
+
+---
+
 # UPGRADE FROM `v1.3.X` TO `v1.4.0`
 
 First step is upgrading Sylius with composer

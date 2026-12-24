@@ -17,7 +17,7 @@ use KeepItSimple\Http\Soap\MTOMSoapClient;
 final class SoapClient implements SoapClientInterface
 {
     /**
-     * @throws SoapFault
+     * @throws \SoapFault when Chronopost cannot be reached or rejects the request
      */
     public function createShipment($requestData)
     {
@@ -29,14 +29,7 @@ final class SoapClient implements SoapClientInterface
             'encoding' => 'utf-8'
         ]);
 
-        try {
-            $result = $client->shippingV3($requestData);
-        } catch (\Throwable $th) {
-            dd($th);
-        }
-
-        return $result;
-
+        return $client->shippingV3($requestData);
     }
 
     public function findPickupPoints(string $zipcode): array

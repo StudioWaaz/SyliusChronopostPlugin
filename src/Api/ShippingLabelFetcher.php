@@ -31,7 +31,7 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
         $this->soapClient = $soapClient;
     }
 
-    public function createShipment($shippingGateway, $shipment, float $weight): void
+    public function fetchLabel($shippingGateway, $shipment, float $weight): ?array
     {
         $data = $this->removeNullFromArray([
             'headerValue' => $this->getHeaderValue($shippingGateway),
@@ -56,7 +56,7 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
         }
 
         try {
-            $this->response = $this->soapClient->createShipment($data);
+            $response = $this->soapClient->createShipment($data);
         } catch (\SoapFault $exception) {
             $this->getFlashBag()->add(
                 'error',
@@ -66,9 +66,22 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
                     $exception->getMessage()
                 )
             );
+
+            return null;
         }
 
-        return;
+        if (!isset($response->return->skybill)) {
+            $this->getFlashBag()->add('error', (string) ($response->return->errorMessage ?? 'Chronopost returned no label.'));
+
+            return null;
+        }
+
+        $this->getFlashBag()->add('success', 'bitbag.ui.shipment_data_has_been_exported');
+
+        return [
+            'parcelNumber' => $response->return->skybillNumber,
+            'label' => $response->return->skybill,
+        ];
     }
 
     private function getSkybillParams($shippingGateway): array
@@ -276,21 +289,6 @@ class ShippingLabelFetcher implements ShippingLabelFetcherInterface
         ];
 
         return $productCodes[$productType] ?? '';
-    }
-
-    public function getLabelContent(): ?array
-    {
-        if (!isset($this->response->return->skybill)) {
-            $this->getFlashBag()->add('error', $this->response->return->errorMessage);
-            return null;
-        }
-
-        $this->getFlashBag()->add('success', 'bitbag.ui.shipment_data_has_been_exported');
-
-        return [
-            'parcelNumber' => $this->response->return->skybillNumber,
-            'label' => $this->response->return->skybill
-        ];
     }
 
     private function guessProductType($shippingGateway, $shipment): string
